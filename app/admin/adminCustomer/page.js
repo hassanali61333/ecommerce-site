@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { getUser } from '@/app/services/userService'; 
 import AdminHeader from '../adminComp/adminHeader';
 import { deleteUser } from '@/app/services/userService';
+import { toast } from 'react-toastify';
 export default function AdminCustomers() {
   const [customers, setCustomers] = useState([]);
   const [loading, setLoading] = useState(true);

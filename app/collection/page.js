@@ -16,7 +16,6 @@ const dispatch=useDispatch()
     const fetchData = async () => {
       try {
         const res = await getCollection();
-      console.log("collection data", res.data.data)
         setCollections(res.data.data);
         
       } catch (error) {
@@ -54,6 +53,7 @@ const handlecolleciton = (category) => {
       <div className="overflow-hidden">
         <img
           src={item.image}
+          loading="lazy"
           alt={item.name}
           className="w-full h-56 object-cover transition-transform duration-700 group-hover:scale-110"
         />

@@ -1,13 +1,12 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteToCard, setAllCard, setporductIncrement, setporductDecrement, setuser, addToCard } from "../redux/productSlice";
+import { deleteToCard, setAllCard, setporductDecrement, addToCard } from "../redux/productSlice";
 import { FaTrash } from "react-icons/fa";
-import { createOrder, stockIncrease, stockDecrease, stripePayment } from "../services/userService";
+import { createOrder, stockDecrease, stripePayment } from "../services/userService";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { store } from "../redux/store";
 import { useRouter } from "next/navigation";
 import { toast } from "react-toastify";
 
@@ -30,25 +29,7 @@ function Card() {
   const card = useSelector((state) => state.products.card);
   const loginUser = useSelector((state) => state.products.user);
 
-  useEffect(() => {
-    const data = localStorage.getItem("user");
-    if (data) {
-      const logindata = JSON.parse(data);
-      dispatch(setuser(logindata));
-    }
-  }, []);
-
-  useEffect(() => {
-    const data = localStorage.getItem("card");
-    const newdata = data ? JSON.parse(data) : [];
-    dispatch(setAllCard(newdata));
-  }, [dispatch]);
-
-  useEffect(() => {
-    localStorage.setItem("card", JSON.stringify(card));
-  }, [card]);
-
-  const handleSubtraction = async (id) => {
+  const handleSubtraction = (id) => {
     const cartItem = card.find((item) => item._id === id);
     if (!cartItem) return;
 
@@ -56,13 +37,8 @@ function Card() {
       toast.error("Quantity cannot be less than 1");
       return;
     }
+    // Stock sirf order par kam hota hai, is liye yahan API call nahi
     dispatch(setporductDecrement(id));
-    try {
-      await stockIncrease(id);
-    } catch (err) {
-      toast.error(err.response?.data?.message || "Server error, check console");
-      console.log(err.message);
-    }
   };
 
   // fix #5: removed redundant/racy manual localStorage write — the useEffect
@@ -86,14 +62,16 @@ function Card() {
   const handleAddition = (product) => {
     if (product.quantity < product.stock) {
       dispatch(addToCard(product));
-      const stateCard = store.getState().products.card;
-      localStorage.setItem("card", JSON.stringify(stateCard));
     } else {
       toast.error("No more stock available");
     }
   };
 
   const validateForm = () => {
+    if (card.length === 0) {
+      toast.error("Your cart is empty");
+      return false;
+    }
     if (!formData.fullname) {
       toast.error("Please enter full name");
       return false;
@@ -147,9 +125,9 @@ function Card() {
     try {
       const response = await createOrder(orderPayload);
       if (response.data.success) {
-        await stockDecrease(items);
+        // order ban chuka hai: stock update fail ho to dobara order na karwao
+        await stockDecrease(items).catch((e) => console.error("Stock update failed:", e));
         toast.success("Order placed successfully");
-        localStorage.removeItem("card");
         dispatch(setAllCard([]));
         setShowCheckout(false);
         router.push("/success");
@@ -194,7 +172,6 @@ function Card() {
       // so abandoned checkouts don't permanently reduce stock.
       if (res.data.success) {
         await stockDecrease(items);
-        localStorage.removeItem("card");
         dispatch(setAllCard([]));
         setShowCheckout(false);
         // fix #2: router.push is for internal Next.js routes only.
@@ -221,11 +198,14 @@ function Card() {
 
           <div className="grid md:grid-cols-3 gap-8">
             <div className="md:col-span-2">
+              {card.length === 0 && (
+                <p className="text-gray-500">Your cart is empty.</p>
+              )}
               {card?.map((items) => (
                 <div className="bg-white rounded-lg p-6 shadow-sm border border-gray-100" key={items?._id}>
                   <div className="flex items-start gap-4">
                     <div className="relative w-20 h-20 bg-gray-100 rounded-md overflow-hidden">
-                      <Image src={items.image} alt="no image" fill sizes="100vh" className="object-cover" />
+                      <Image src={items.image} alt="no image" fill sizes="80px" className="object-cover" />
                     </div>
                     <div className="flex-1">
                       <h3 className="font-medium text-gray-800">{items.name}</h3>

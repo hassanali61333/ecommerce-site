@@ -71,7 +71,7 @@ const router=useRouter()
 
         {/* Help Section */}
         <div className="text-center mt-8 text-sm text-gray-500">
-          <p>Need help? <Link href="/contact" className="text-green-600 hover:underline">Contact Support</Link></p>
+          <p>Need help? <Link href="mailto:buysahi5211@gmail.com" className="text-green-600 hover:underline">Contact Support</Link></p>
         </div>
       </div>
     </div>

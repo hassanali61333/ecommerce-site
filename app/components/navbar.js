@@ -1,9 +1,9 @@
 "use client";
-import Link, { useLinkStatus } from "next/link";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import { FaShoppingCart, FaUser, FaBars, FaTimes } from "react-icons/fa";
-import { useSelector, useDispatch, useStore } from "react-redux";   
-import { setAllCard,setuser } from "../redux/productSlice";      
+import { useSelector, useDispatch } from "react-redux";   
+import { setuser } from "../redux/productSlice";      
 import { useRouter } from "next/navigation";
 
 
@@ -13,36 +13,8 @@ export default function Navbar() {
         const router=useRouter()         
 
   const loginUser=useSelector((state)=>state.products.user)
-
-console.log("redx",loginUser)
-useEffect(() => {
-  const data = localStorage.getItem("user");
-  if (data) {
-   const logindata = JSON.parse(data || null);
-    dispatch(setuser(logindata)); // Yahan Redux state update hoti hai
-  }
-}, []);
-  
-
   const card = useSelector((state) => state.products.card);
   const cartCount = card.reduce((total, item) => total + (item.quantity), 0);
-
-  useEffect(() => {
-    const data = localStorage.getItem("card");
-    const newdata = data ? JSON.parse(data) : [];
-    dispatch(setAllCard(newdata));
-  }, [dispatch]);
-
-  // Responsive window size handler (same as before)
-  useEffect(() => {
-    const windowsize = () => {
-      if (window.innerWidth < 640) setToggle(false);
-      else setToggle(false);
-    };
-    windowsize();
-    window.addEventListener("resize", windowsize);
-    return () => window.removeEventListener("resize", windowsize);
-  }, []);
 
 const handlelogout = () => {
   localStorage.removeItem("user");
@@ -54,7 +26,7 @@ const handlelogout = () => {
     <nav className="w-full bg-white text-black shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto flex md:flex sm:gap-2 justify-between items-center h-[90px] px-6">
         <div className="flex items-center gap-2">
-          <img src="/images/logo.png" className="w-[50px] h-[50px] rounded-[20px]" />
+          <img src="/images/logo-small.png" alt="Buy Sahi" width={50} height={50} className="w-[50px] h-[50px] rounded-[20px]" />
           <h3 className="text-2xl font-bold">Buy Sahi</h3>
         </div>
 

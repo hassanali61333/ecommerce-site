@@ -1,36 +1,17 @@
 "use client"
-import { getProduct, stockDecrease } from "./services/userService";
+import { getProduct } from "./services/userService";
 import {FaTruck,FaMoneyBillWave,FaHeadphones  } from "react-icons/fa"
 import Link from "next/link";
-import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { addToCard ,setproductID,setuser} from "./redux/productSlice";
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
-import { store } from "./redux/store";
-import { useRouter } from "next/navigation";
-import {toast} from "react-toastify"
+import ProductCard from "./components/productCard";
 export default function Home() {
 
-const dispatch=useDispatch()
 const [Product,setProduct]=useState([])
 const [loading, setLoading] = useState(true);  
 const [error, setError] = useState(null);      
-  const loginUser=useSelector((state)=>state.products.user)
-const router=useRouter()
-
-console.log("redx",loginUser)
-useEffect(() => {
-  const data = localStorage.getItem("user");
-  if (data) {
-    const logindata = JSON.parse(data);
-    dispatch(setuser(logindata)); 
-  }
-}, []);
-
-console.log("redux state",loginUser)
-console.log("hassan")
 
 
   useEffect(() => {
@@ -51,24 +32,6 @@ console.log("hassan")
     handleProduct();
   }, []);
 
-  const handleview = (id) => {
-    dispatch(setproductID(id));
-    localStorage.setItem("productID",JSON.stringify(id))
-    router.push("/productdetail");  
-  };
-
-
-const handleClick = async (items) => {
-  if (!loginUser) {
-    toast.info("login first");
-    return router.push("/login");
-  }
-
-    dispatch(addToCard(items));     // THEN CART
-    const stateCard = store.getState().products.card;
-    localStorage.setItem("card", JSON.stringify(stateCard));
-};
-
   // ✅ Simple skeleton card shown while products are loading
   const ProductSkeleton = () => (
     <div className="w-[240px] animate-pulse">
@@ -84,15 +47,11 @@ const handleClick = async (items) => {
   return (
     <>
   <Navbar/>
-    <div
-      className="relative w-[100%] h-[100vh] py-[300px] sm:py-[10px]  bg-cover bg-center "
-      style={{
-        backgroundImage:
-          "linear-gradient(to right, rgb(14,109,49), rgba(0,0,0,0)), url('/images/bgimg.png')",
-      }}
-    >
-    
-   <div className="flex flex-col items-start justify-center max-w-[800px] h-full gap-4 px-[40px]  ">
+    <div className="relative w-full min-h-[85vh] overflow-hidden">
+      {/* pehli tasveer: next/image chhota size aur priority ke sath */}
+      <Image src="/images/bgimg.webp" alt="" fill priority sizes="100vw" className="object-cover" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[rgb(14,109,49)] to-transparent" />
+   <div className="relative flex flex-col items-start justify-center max-w-[800px] min-h-[85vh] gap-4 px-[40px]">
   
   <div className="bg-[rgb(98,150,104)] p-[7px] rounded-[10px]  font-bold">
      <p >
@@ -203,38 +162,8 @@ We're here to help
   <div className="w-full  grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6 justify-items-center">
 
         {Product.map((items)=>(
-
-     <div className="w-[240px] group" key={items._id}>
-  <div className="relative h-[300px] w-full overflow-hidden rounded-[10px]">
-    <Image
-      src={items.image}
-      alt={items.name}
-      width={280}
-      height={100}
-      className="h-full w-full object-cover transition-transform duration-500 ease-in-out group-hover:scale-110"
-    />
-    {/* ✅ Hidden overlay with view link – appears on hover */}
-    <div onClick={()=>handleview(items._id)} className="absolute bottom-3  left-[60px] sm:opacity-0 group-hover:opacity-100 bg-[rgb(248,189,63)] rounded-fulltext-black  flex items-center justify-center rounded-[10px]">
-      <Link href={`/product/${items._id}`} className=" rounded-[10px] px-4 py-2  text-sm font-semibold hover:bg-[rgb(226,208,148)] ">
-        View Details
-      </Link>
-    </div>
-  </div>
-  <div className="space-y-2 bg-white p-4">
-    <h3 className="text-lg text-gray-800">{items.name}</h3>
-    <div className="flex items-center gap-3">
-      <span className="text-xl font-bold text-blue-600">Rs. {items.discountedPrice}</span>
-      <span className="text-sm text-gray-400 line-through">Rs. {items.discountedPrice}</span>
-    </div>
-    
-      <button className="w-full  bg-[rgb(252,172,0)] py-1 px-1 rounded-lg cursor-pointer hover:bg-[rgb(201,149,39)]" onClick={() => handleClick(items)}>
-        Shop Now
-      </button>
-  
-  </div>
-</div>
-        ))
-        }
+          <ProductCard item={items} key={items._id} />
+        ))}
 
         </div>
 )}

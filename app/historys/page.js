@@ -1,27 +1,18 @@
 // app/history/page.js
 'use client';
 import { useEffect, useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
 import Link from 'next/link';
 import Image from 'next/image';
-import { setuser } from '../redux/productSlice';
 import { getHistory } from '../services/userService';
 import Navbar from '../components/navbar';
 
 export default function History() {
-  const dispatch = useDispatch();
+  const ready = useSelector((state) => state.products.ready);
   const loginUser = useSelector((state) => state.products.user);
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [myid,setmyid]=useState("")
-
-  useEffect(() => {
-    const data = localStorage.getItem("user");
-    if (data) {
-      const logindata = JSON.parse(data);
-      dispatch(setuser(logindata));
-    }
-  }, [dispatch]);
 
   useEffect(() => {
     if (loginUser?._id) {
@@ -48,17 +39,14 @@ export default function History() {
 
     const res= await navigator.clipboard.writeText(id)
     setmyid(id)
-   
-    console.log("myid",myid)
     setTimeout(() => {
       setmyid("")
-      console.log("maljfasj")
       
     }, 2000);
 
   }
 
-  if (loading) return <div className="p-6 text-center">Loading orders...</div>;
+  if (!ready || loading) return <div className="p-6 text-center">Loading orders...</div>;
   if (!loginUser) return <div className="p-6 text-center">Please login to see your orders</div>;
 
   return (
@@ -119,7 +107,7 @@ export default function History() {
                           src={item?.image }
                           alt={item.name}
                           className="w-full h-full object-cover"
-                          onError={(e) => e.target.src = '/placeholder-product.png'}
+                          loading="lazy"
                         />
                       </div>
                       {/* Product Details */}

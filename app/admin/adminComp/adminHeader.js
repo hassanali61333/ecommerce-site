@@ -67,7 +67,7 @@ export default function AdminHeader() {
         <div className="flex flex-col items-center pt-4">
           <div className="w-20 h-20 mb-6 bg-white/10 flex items-center justify-center rounded-2xl overflow-hidden">
             <img
-              src="/images/logo.png"
+              src="/images/logo-small.png"
               alt="Logo"
               className="w-full h-full object-cover"
             />

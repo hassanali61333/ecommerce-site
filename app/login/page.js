@@ -34,24 +34,19 @@ const urlBase64ToUint8Array = (base64String) => {
 
 const subscribeAdminToPush = async (userID) => {
   try {
-    console.log("🔔 Starting push setup...");
 
     if (!("Notification" in window)) {
-      console.log("❌ Notification not supported");
       return;
     }
 
     if (!("serviceWorker" in navigator)) {
-      console.log("❌ Service Worker not supported");
       return;
     }
 
     if (!("PushManager" in window)) {
-      console.log("❌ PushManager not supported");
       return;
     }
 
-    console.log("Current permission:", Notification.permission);
 
     // Permission
     let permission = Notification.permission;
@@ -60,29 +55,21 @@ const subscribeAdminToPush = async (userID) => {
       permission = await Notification.requestPermission();
     }
 
-    console.log("Permission result:", permission);
 
     if (permission !== "granted") {
-      console.log("❌ Notification permission denied");
       return;
     }
 
     // Register Service Worker
     const registration = await navigator.serviceWorker.register("/sw.js");
 
-    console.log("✅ Service Worker registered");
 
     await navigator.serviceWorker.ready;
 
-    console.log("✅ Service Worker active");
 
     // VAPID key
     const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
-    console.log(
-      "VAPID key exists:",
-      !!vapidKey
-    );
 
     if (!vapidKey) {
       console.error("❌ VAPID public key missing");
@@ -104,7 +91,6 @@ const subscribeAdminToPush = async (userID) => {
         });
     }
 
-    console.log("✅ Push subscription:", subscription);
 
     // Save MongoDB
     const response = await subscribeToPush(
@@ -113,10 +99,6 @@ const subscribeAdminToPush = async (userID) => {
     );
     toast.success("Push subscription saved successfully!");
 
-    console.log(
-      "✅ Push subscription saved:",
-      response.data
-    );
 
   } catch (error) {
     console.error(
@@ -131,14 +113,13 @@ const handlelogin = async () => {
   setLoading(true);
   try {
     const response = await loginUser({ email, password });
-    console.log("Respose",response)
     toast.success("Login successful");
     dispatch(setuser(response.data.data));
     localStorage.setItem("user", JSON.stringify(response.data.data));
     const role = response.data.data.role;
 
     if (role === "admin") {
-      await subscribeAdminToPush(response.data.data._id);
+      subscribeAdminToPush(response.data.data._id);
       router.push("/admin");
     } else {
       router.push("/product");

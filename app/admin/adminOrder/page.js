@@ -116,7 +116,6 @@ export default function Orders() {
                     <button onClick={() => handleEdit(order._id,order)} className="text-green-600 hover:text-green-800 mr-2">
                       Edit
                     </button>
-                    <button className="text-red-600 hover:text-red-800">Delete</button>
                   </td>
                 </tr>
               ))}

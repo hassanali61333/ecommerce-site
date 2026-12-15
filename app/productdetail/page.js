@@ -1,15 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getProduct, stockDecrease } from "../services/userService";
+import { getProduct } from "../services/userService";
 import { useDispatch, useSelector } from "react-redux";
 import { reviews,getReview } from "../services/userService";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "../components/navbar";
 import Footer from "../components/footer";
-import { setproductID,addToCard, setuser } from "../redux/productSlice";
+import { setproductID,addToCard } from "../redux/productSlice";
+import { useRouter } from "next/navigation";
 import { store } from "../redux/store";
-import { PiOrangeDuotone } from "react-icons/pi";
 import { FaStar } from 'react-icons/fa';
 import { toast } from "react-toastify";
 export default function ProductDetail() {
@@ -23,18 +23,9 @@ export default function ProductDetail() {
   const [hover, setHover] = useState(0);
   const [comment, setComment] = useState('');
   const dispatch=useDispatch()
+  const router=useRouter()
   
   const loginUser=useSelector((state)=>state.products.user)
-
-console.log("redx",loginUser)
-useEffect(() => {
-  const data = localStorage.getItem("user");
-  if (data) {
-    const logindata = JSON.parse(data);
-    dispatch(setuser(logindata)); 
-  }
-}, []);
-
 
   const productID = useSelector((state) => state.products.productID);
 useEffect(()=>{
@@ -64,24 +55,23 @@ dispatch(setproductID(nowid))
 
   // Find the specific product
   const product = allProducts.find((item) => item._id === productID);
-console.log("dpksjfs",product)
-
-console.log(product)
-const handleClick = async (items) => {
+const handleClick = (item) => {
   if (!loginUser) {
     toast.warning("login first");
     return router.push("/login");
   }
-
-    dispatch(addToCard(items));     
-    const stateCard = store.getState().products.card;
-    localStorage.setItem("card", JSON.stringify(stateCard));
-
-
+  const inCart = store.getState().products.card.find((c) => c._id === item._id)?.quantity || 0;
+  if (inCart >= Number(item.stock ?? Infinity)) return toast.error("No more stock available");
+  dispatch(addToCard(item));
+  toast.success("Added to cart", { autoClose: 1200 });
 };
 
   const handleSubmit = async(e) => {
     e.preventDefault();
+    if (!loginUser) {
+      toast.warning("login first");
+      return router.push("/login");
+    }
     if (rating === 0) {
       toast.error('Please select a rating');
       return;
@@ -99,7 +89,6 @@ const data ={
     try{
 
       const response= await reviews(data)
-      console.log("review",response)
         if(response.data.success){
           toast.success(response.data.message)
 setComment('')
@@ -116,8 +105,7 @@ setRating(0)
 
   };
 const myreviw = async () => {
-  if (!loginUser) 
-  toast.warning("login fisrt");
+  if (!loginUser) return; // login ke baghair reviews nahi mangte
   const id = loginUser._id;
   try {
     const response = await getReview(id);
@@ -128,12 +116,9 @@ const myreviw = async () => {
   }
 };
 const filter=data.filter((its)=> its.productID === productID)
-console.log(filter)
 useEffect(() => {
   myreviw();
 }, [loginUser]); // ✅ Always 1 dependency – correct
-
-console.log("statedata",data)
 
   if (loading) {
     return (
@@ -192,6 +177,8 @@ console.log("statedata",data)
               alt={product.name}
               width={500}
               height={500}
+              priority
+              sizes="(max-width: 768px) 100vw, 550px"
               className="w-full h-auto object-cover"
             />
           </div>
@@ -244,7 +231,7 @@ console.log("statedata",data)
             <div className="mt-6">
              
             <button className="w-full  bg-[rgb(252,172,0)] py-1 px-1 rounded-lg cursor-pointer hover:bg-[rgb(201,149,39)]" onClick={() => handleClick(product)}>
-        Shop Now
+        Add to cart
       </button>
              
             </div>

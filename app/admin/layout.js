@@ -1,21 +1,10 @@
-import { useSelector } from "react-redux"
-import Providers from "../redux/porvider"
-
+import AdminGuard from "./adminComp/adminGuard";
 
 export const metadata = {
-  tittle: "Buysahi || Admin pannel",
+  title: "Buy Sahi | Admin panel",
   description: "Manage orders, products, and users",
-}
+};
 
-
-
-
-export  default function AdminLayout({children}){
-return(
-
-  <Providers>
-    {children}
-  </Providers>
-
-)
+export default function AdminLayout({ children }) {
+  return <AdminGuard>{children}</AdminGuard>;
 }

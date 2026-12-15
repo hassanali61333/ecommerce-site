@@ -8,7 +8,8 @@ const productSlice = createSlice({
     card:[],
     user:null,
     productID :null,
-    category :null
+    category :null,
+    ready: false // localStorage load ho gaya?
   },
   reducers: {
 setcategory :(state,action) =>{
@@ -17,30 +18,25 @@ state.category = action.payload;
 
 
     addToCard: (state, action) => {
+  const stock = Number(action.payload.stock ?? Infinity);
   const exist = state.card.find(item => item._id === action.payload._id);
   if (exist) {
-    exist.quantity =   exist.quantity + 1
-    
-
-  } else {
+    if (exist.quantity < stock) exist.quantity += 1;
+  } else if (stock > 0) {
     state.card.push({ ...action.payload, quantity: 1 });
   }
 },
 
+hydrate: (state, action) => {
+  state.user = action.payload.user;
+  state.card = action.payload.card;
+  state.category = action.payload.category;
+  state.ready = true;
+},
 
 setAllCard:(state,action)=>{
 state.card = action.payload
 },
-  setporductIncrement :(state,action)=> {
-
-    const porduct=state.card.find((item) => item._id === action.payload)
-     if(porduct) {
-porduct.quantity = porduct.quantity + 1
-porduct.stock = porduct.stock-1
-
-     }  
-  },
-
     setporductDecrement :(state,action)=> {
         const porduct=state.card.find((item) => item._id === action.payload)
      if(porduct && porduct.quantity >1) {
@@ -64,6 +60,6 @@ porduct.quantity = porduct.quantity -1
   },
 });
 
-export const { addToCard,deleteToCard ,setporductDecrement,setporductIncrement,setAllCard,setuser,setproductID,setcategory} = productSlice.actions;
+export const { addToCard,deleteToCard ,setporductDecrement,hydrate,setAllCard,setuser,setproductID,setcategory} = productSlice.actions;
 
 export default productSlice.reducer;
