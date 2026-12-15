@@ -131,6 +131,7 @@ const handlelogin = async () => {
   setLoading(true);
   try {
     const response = await loginUser({ email, password });
+    console.log("Respose",response)
     toast.success("Login successful");
     dispatch(setuser(response.data.data));
     localStorage.setItem("user", JSON.stringify(response.data.data));
