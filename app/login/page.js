@@ -117,6 +117,7 @@ const handlelogin = async () => {
     dispatch(setuser(response.data.data));
     localStorage.setItem("user", JSON.stringify(response.data.data));
     const role = response.data.data.role;
+    console.log("User role:", role); // Log the role to check its value
 
     if (role === "admin") {
       subscribeAdminToPush(response.data.data._id);
