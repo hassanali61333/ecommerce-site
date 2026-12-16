@@ -4,6 +4,7 @@ import {FaTruck,FaMoneyBillWave,FaHeadphones  } from "react-icons/fa"
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import bgimg from "../public/images/bgimg.webp"
 import Navbar from "./components/navbar";
 import Footer from "./components/footer";
 import ProductCard from "./components/productCard";
@@ -12,6 +13,7 @@ export default function Home() {
 const [Product,setProduct]=useState([])
 const [loading, setLoading] = useState(true);  
 const [error, setError] = useState(null);      
+
 
 
   useEffect(() => {
@@ -49,7 +51,7 @@ const [error, setError] = useState(null);
   <Navbar/>
     <div className="relative w-full min-h-[85vh] overflow-hidden">
       {/* pehli tasveer: next/image chhota size aur priority ke sath */}
-      <Image src="/images/bgimg.webp" alt="" fill priority sizes="100vw" className="object-cover" />
+      <Image src={bgimg} alt="" fill priority sizes="100vw" className="object-cover" />
       <div className="absolute inset-0 bg-gradient-to-r from-[rgb(14,109,49)] to-transparent" />
    <div className="relative flex flex-col items-start justify-center max-w-[800px] min-h-[85vh] gap-4 px-[40px]">
   
